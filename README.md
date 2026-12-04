@@ -1,442 +1,293 @@
-# Marcador Kenshukan - Aplicación de Gestión de Competencias de Karate
+# Marcador Kenshukan
 
-Aplicación desktop multiplataforma desarrollada con Tauri v2 + React 18 + TypeScript para gestionar competencias de Karate (Kata y Kumite).
+Aplicación de escritorio multiplataforma para gestionar competencias de Karate (**Kata** y **Kumite**), con ventanas de proyección en tiempo real para el público. Desarrollada con **Tauri v2 + React 18 + TypeScript**.
 
-## Estado del Proyecto
+También puede ejecutarse en el navegador como **PWA** (modo web), con funcionalidad reducida respecto de la versión de escritorio.
 
-- ✅ **Módulo Kata**: Completamente implementado y funcional
-- ⏳ **Módulo Kumite**: Pendiente de implementación
+## Estado del proyecto
 
-## Características del Módulo Kata
+| Módulo | Estado |
+| --- | --- |
+| Kata | ✅ Implementado |
+| Kumite | ✅ Implementado |
+| Estadísticas e historial | ✅ Implementado |
+| Internacionalización (es / en / ja) | ✅ Implementado |
 
-### Funcionalidades Principales
+**Versión actual:** 1.1.0
 
-- **Gestión de Competidores**: Agregar manualmente o importar desde Excel
-- **Evaluación Flexible**: Soporte para 3 o 5 jueces con cálculo automático
-- **Ventana de Proyección**: Sistema multi-ventana para displays en tiempo real
-- **Persistencia Completa**: Historial en SQLite + sesión en localStorage
-- **Export/Import**: Exportar resultados a Excel y PDF
-- **Estadísticas**: Dashboard con métricas globales
+## Características
 
-### Tecnologías Utilizadas
+### Kata
 
-#### Frontend
-- React 18.3.1 con TypeScript
-- HeroUI v2 (componentes UI)
-- Tailwind CSS v3 (estilos)
-- Context API + useReducer (state management)
-- XLSX (manejo de Excel)
-- jsPDF + autoTable (generación de PDFs)
+- Alta manual de competidores o importación desde Excel (con plantilla descargable).
+- Evaluación con **3 o 5 jueces**:
+  - 5 jueces: se descartan la nota más alta y la más baja y se suman las 3 centrales.
+  - 3 jueces: se descarta la nota más alta y se suman las 2 restantes.
+- Descalificación de competidores, historial de rondas y resultados finales con posiciones.
+- Ventana de proyección sincronizada en tiempo real.
+- Exportación de resultados a **Excel** y **PDF**.
+- Guardado de competencias en el historial (SQLite).
+
+### Kumite
+
+- Alta de competidores y generación automática de **bracket de eliminación**.
+- Marcador Aka (rojo) / Shiro (blanco) con **Wazari** e **Ippon**.
+- Penalizaciones (**Chui**, **Hansoku**) derivadas del conteo de faltas (*atenai*).
+- Timer configurable por combate y puntos para ganar configurables.
+- **Encho-sen** (tiempo extra), **Hantei** (decisión), **Kiken** y **Shikaku**.
+- Avance automático del ganador en el bracket y resultados finales.
+- Ventana de proyección sincronizada en tiempo real.
+
+### General
+
+- Catálogo de categorías importable, reutilizable entre Kata y Kumite.
+- Dashboard de estadísticas e historial de competencias, con exportación a PDF.
+- Sesión en curso persistida en `localStorage` (no se pierde al recargar).
+- Selector de idioma: español, inglés y japonés.
+- Indicador de conexión y soporte offline (PWA).
+
+## Tecnologías
+
+**Frontend**
+
+- React 18 + TypeScript, Vite 5
+- HeroUI v2 + Tailwind CSS 3, Framer Motion
+- React Router 6
+- Context API + `useReducer` para el estado
+- React Hook Form + Zod (formularios y validación)
+- i18next / react-i18next
+- XLSX (Excel), jsPDF + jspdf-autotable (PDF)
 - react-hot-toast (notificaciones)
+- vite-plugin-pwa (modo web)
 
-#### Backend
-- Tauri v2 (framework desktop)
-- Rust con rusqlite (base de datos)
-- Plugins Tauri:
-  - `tauri-plugin-store` (configuración persistente)
-  - `tauri-plugin-sql` (SQLite)
-  - `tauri-plugin-dialog` (file picker nativo)
-  - `tauri-plugin-fs` (file system)
+**Backend (Tauri)**
 
-## Requisitos del Sistema
+- Tauri v2 + Rust
+- `rusqlite` para el historial
+- Plugins: `opener`, `store`, `sql`, `dialog`, `fs`
 
-### Para Desarrollo
+## Requisitos
 
-- **Node.js**: v18 o superior
-- **pnpm** (recomendado) o npm
-- **Rust**: v1.70+ (instalar desde [rustup.rs](https://rustup.rs/))
-- **Tauri CLI**: Se instala automáticamente con las dependencias
+### Desarrollo
 
-### Para Ejecutar Build
+- **Node.js** 18 o superior
+- **pnpm** (recomendado)
+- **Rust** 1.70+ ([rustup.rs](https://rustup.rs/))
+- Windows: Visual Studio Build Tools (C++) y WebView2
 
-- Windows: Windows 10+
-- macOS: macOS 10.15+
-- Linux: Distribuciones modernas con WebKitGTK 4.1
+### Linux (Ubuntu/Debian)
+
+```bash
+sudo apt update
+sudo apt install -y \
+  build-essential curl wget file libssl-dev \
+  libayatana-appindicator3-dev librsvg2-dev \
+  libwebkit2gtk-4.1-dev libxdo-dev
+
+# Para ejecutar AppImage en algunas distribuciones
+sudo apt install -y libfuse2
+```
+
+### Ejecución
+
+- Windows 10+
+- macOS 10.15+
+- Linux moderno con WebKitGTK 4.1
 
 ## Instalación
 
-### 1. Clonar el repositorio
-
 ```bash
 git clone <url-del-repo>
-cd marcador-Karate
-```
-
-### 2. Instalar dependencias de Node
-
-```bash
-# Usando pnpm (recomendado)
+cd marcadorKarate
 pnpm install
-
-# O usando npm
-npm install
 ```
 
-### 3. Verificar instalación de Rust
+## Uso en desarrollo
 
 ```bash
-rustc --version
-cargo --version
-```
-
-Si no tienes Rust instalado, descárgalo desde [rustup.rs](https://rustup.rs/).
-
-### 4. Compilar dependencias de Rust (opcional)
-
-```bash
-cd src-tauri
-cargo build
-cd ..
-```
-
-## Desarrollo
-
-### Iniciar en modo desarrollo
-
-```bash
-# Con pnpm
+# App de escritorio (Vite + Rust, con hot reload del frontend)
 pnpm tauri dev
 
-# O con npm
-npm run tauri dev
+# Solo frontend en el navegador (modo web / PWA)
+pnpm dev
 ```
 
-Este comando:
-1. Inicia el servidor de desarrollo de Vite
-2. Compila el backend de Rust
-3. Abre la aplicación en una ventana nativa
+En modo web la comunicación entre ventanas usa `BroadcastChannel` y no está disponible el historial en SQLite.
 
-### Hot Reload
+Para ver logs de Rust:
 
-El modo desarrollo incluye hot reload automático para cambios en el frontend. Los cambios en Rust requieren recompilar.
-
-### Ver logs de Rust
+```powershell
+# Windows (PowerShell)
+$env:RUST_LOG="debug"; pnpm tauri dev
+```
 
 ```bash
-# En Windows
-set RUST_LOG=debug
-pnpm tauri dev
-
-# En Linux/macOS
+# Linux / macOS
 RUST_LOG=debug pnpm tauri dev
 ```
 
-## Build de Producción
+## Scripts
 
-### Crear ejecutable
+| Script | Descripción |
+| --- | --- |
+| `pnpm dev` | Servidor de Vite (modo web) |
+| `pnpm build` | Type-check + build del frontend |
+| `pnpm preview` | Previsualiza el build web |
+| `pnpm tauri dev` | App de escritorio en desarrollo |
+| `pnpm tauri build` | Build de producción para el sistema actual |
+| `pnpm build:linux` | Paquetes `.deb` + `.AppImage` (solo en Linux) |
+| `pnpm build:linux:deb` | Solo `.deb` (solo en Linux) |
+| `pnpm build:linux:appimage` | Solo `.AppImage` (solo en Linux) |
+
+## Build de producción
 
 ```bash
-# Con pnpm
 pnpm tauri build
-
-# O con npm
-npm run tauri build
 ```
 
-Este comando genera:
-- **Windows**: `.exe` + instalador `.msi` en `src-tauri/target/release/bundle/`
-- **macOS**: `.app` + `.dmg` en `src-tauri/target/release/bundle/`
-- **Linux**: `.AppImage`, `.deb`, o `.rpm` según configuración
+Genera los instaladores en `src-tauri/target/release/bundle/`:
 
-### Ubicación de los builds
+| Sistema | Formatos | Carpeta |
+| --- | --- | --- |
+| Windows | `.msi`, `.exe` (NSIS) | `msi/`, `nsis/` |
+| macOS | `.app`, `.dmg` | `macos/`, `dmg/` |
+| Linux | `.deb`, `.AppImage` | `deb/`, `appimage/` |
+
+### Linux
+
+Tauri no genera paquetes Linux desde Windows. Los scripts `build:linux*` ejecutan antes `scripts/check-linux-build.mjs`, que aborta si no se está en Linux. Desde Windows, usá **WSL2**, una máquina Linux o CI (compilar dentro del sistema de archivos de WSL es más rápido que en `/mnt/c`).
+
+Instalación del paquete generado:
+
+```bash
+# Debian / Ubuntu
+sudo apt install ./src-tauri/target/release/bundle/deb/marcador-karate_1.1.0_amd64.deb
+
+# AppImage
+chmod +x src-tauri/target/release/bundle/appimage/marcador-karate_1.1.0_amd64.AppImage
+./src-tauri/target/release/bundle/appimage/marcador-karate_1.1.0_amd64.AppImage
+```
+
+## Rutas de la aplicación
+
+| Ruta | Pantalla |
+| --- | --- |
+| `/inicio` | Inicio / selección de módulo |
+| `/kata` | Panel de control de Kata |
+| `/kata-display` | Proyección de Kata |
+| `/kumite` | Panel de control de Kumite |
+| `/kumite-display` | Proyección de Kumite |
+| `/estadisticas` | Estadísticas e historial |
+
+## Estructura del proyecto
 
 ```
-src-tauri/target/release/
-├── bundle/
-│   ├── msi/          (Windows)
-│   ├── dmg/          (macOS)
-│   └── appimage/     (Linux)
-└── marcador-kenshukan[.exe]
-```
-
-## Estructura del Proyecto
-
-```
-marcador-Karate/
-├── src/                          # Código fuente del frontend
-│   ├── components/               # Componentes React reutilizables
-│   │   ├── ErrorBoundary.tsx
-│   │   ├── ExcelUploader.tsx
-│   │   ├── HistorialCompetencias.tsx
-│   │   └── StatsCard.tsx
-│   ├── context/                  # Context providers
-│   │   ├── ConfigContext.tsx
-│   │   └── KataContext.tsx
-│   ├── hooks/                    # Custom hooks
-│   │   ├── useBroadcastChannel.ts
-│   │   ├── useCrossPlatformChannel.ts
-│   │   ├── useKataStats.ts
-│   │   ├── useLocalStorage.ts
-│   │   └── useTauriEvent.ts
-│   ├── pages/                    # Páginas principales
-│   │   ├── index.tsx
+marcadorKarate/
+├── public/                  # manifest.json y assets estáticos (PWA)
+├── scripts/
+│   ├── check-linux-build.mjs   # Verifica que el build Linux corra en Linux
+│   └── generate_test_data.js   # Genera datos de prueba
+├── src/
+│   ├── assets/              # Logos e íconos
+│   ├── components/          # Componentes compartidos (uploader, historial, idioma…)
+│   ├── config/              # Configuración del sitio
+│   ├── context/             # ConfigContext, KataContext, KumiteContext, I18nProvider
+│   │                        # + persistencia y sincronización de proyección de Kumite
+│   ├── hooks/               # useCrossPlatformChannel, useTimer, useCategoryCatalog…
+│   ├── i18n/                # Configuración y traducciones (es, en, ja)
+│   ├── lib/updater.ts       # Actualizaciones automáticas (desactivado)
+│   ├── pages/
+│   │   ├── KataComponents/    # Panel, evaluación, resultados y proyección de Kata
+│   │   ├── KumiteComponents/  # Setup, match, bracket, timer y proyección de Kumite
 │   │   ├── KataPage.tsx
+│   │   ├── KumitePage.tsx
 │   │   ├── StatsPage.tsx
-│   │   └── KataComponents/       # Componentes específicos de Kata
-│   │       ├── AgregarCompetidor.tsx
-│   │       ├── EvaluarCompetidor.tsx
-│   │       ├── ResultadosFinales.tsx
-│   │       └── VentanaKata.tsx
-│   ├── types/                    # Definiciones de tipos
-│   │   ├── index.ts
-│   │   └── events.ts
-│   ├── utils/                    # Utilidades
-│   │   ├── excelUtils.ts
-│   │   ├── pdfUtils.ts
-│   │   └── toast.ts
+│   │   └── index.tsx
+│   ├── styles/              # Tema, estilos globales y de proyección
+│   ├── types/               # Tipos y eventos
+│   ├── utils/               # bracketUtils, excelUtils, pdfUtils, puntuaciones…
 │   ├── App.tsx
-│   ├── main.tsx
-│   └── styles.css
-├── src-tauri/                    # Código fuente del backend (Rust)
+│   └── main.tsx
+├── src-tauri/
 │   ├── src/
-│   │   ├── commands/             # Comandos Tauri
-│   │   │   ├── database.rs
-│   │   │   ├── mod.rs
-│   │   │   └── window.rs
-│   │   ├── models/               # Estructuras de datos
-│   │   │   ├── kata.rs
-│   │   │   └── mod.rs
-│   │   ├── utils/                # Utilidades Rust
-│   │   │   ├── db_init.rs
-│   │   │   └── mod.rs
-│   │   └── lib.rs                # Entry point
-│   ├── Cargo.toml                # Dependencias Rust
-│   └── tauri.conf.json           # Configuración Tauri
-├── TESTING.md                    # Guía completa de testing
-├── package.json
-└── README.md
+│   │   ├── commands/        # database.rs, window.rs
+│   │   ├── models/          # kata.rs
+│   │   ├── utils/           # db_init.rs
+│   │   └── lib.rs
+│   ├── capabilities/        # Permisos de Tauri
+│   ├── Cargo.toml
+│   └── tauri.conf.json
+├── TESTING.md
+└── package.json
 ```
 
-## Configuración
+## Backend: comandos Tauri
 
-### Modificar configuración de Tauri
+| Comando | Descripción |
+| --- | --- |
+| `open_kata_display` / `close_kata_display` | Abre/cierra la ventana de proyección de Kata |
+| `open_kumite_display` / `close_kumite_display` | Abre/cierra la ventana de proyección de Kumite |
+| `toggle_fullscreen` | Alterna pantalla completa |
+| `is_window_open` | Indica si una ventana está abierta |
+| `guardar_competencia_kata` | Guarda una competencia de Kata en el historial |
+| `obtener_historial_competencias` | Lista el historial |
+| `obtener_detalles_competencia` | Detalle de una competencia |
+| `eliminar_competencia` | Elimina una competencia del historial |
 
-Edita `src-tauri/tauri.conf.json`:
+Para agregar un comando nuevo: crear la función `#[tauri::command]` en `src-tauri/src/commands/`, registrarla en `generate_handler![...]` de `lib.rs` y llamarla desde el frontend con `invoke` de `@tauri-apps/api/core`.
 
-- **Nombre de la app**: `identifier` y `productName`
-- **Permisos**: Sección `permissions`
-- **Ventanas**: Tamaño, título, etc. en `windows`
-- **Bundle**: Configuración de empaquetado
+## Base de datos
 
-### Agregar nuevos comandos Rust
+El historial se guarda en SQLite (`kata_history.db`) dentro del directorio de datos de la app:
 
-1. Crear función en `src-tauri/src/commands/`:
+- **Windows:** `%APPDATA%\com.jhml.marcador-karate\kata_history.db`
+- **macOS:** `~/Library/Application Support/com.jhml.marcador-karate/kata_history.db`
+- **Linux:** `~/.local/share/com.jhml.marcador-karate/kata_history.db`
 
-```rust
-#[tauri::command]
-pub fn mi_comando(param: String) -> Result<String, String> {
-    Ok(format!("Recibido: {}", param))
-}
-```
+Tablas (ver `src-tauri/src/utils/db_init.rs`):
 
-2. Registrar en `src-tauri/src/lib.rs`:
+- `competencias` — nombre, fecha, tipo (`kata` | `kumite`), área
+- `categorias` — nombre y título, por competencia
+- `competidores_kata` — nombre, edad, puntaje final, posición, descalificado
+- `puntajes_jueces` — puntaje de cada juez por competidor
 
-```rust
-.invoke_handler(tauri::generate_handler![
-    // ... comandos existentes
-    commands::mi_comando,
-])
-```
+Las claves foráneas usan `ON DELETE CASCADE`. La sesión activa de Kata/Kumite y el catálogo de categorías se guardan en `localStorage`.
 
-3. Llamar desde frontend:
+## Comunicación entre ventanas
 
-```typescript
-import { invoke } from '@tauri-apps/api/core';
-
-const resultado = await invoke<string>('mi_comando', { param: 'valor' });
-```
+La ventana de control y la de proyección se sincronizan mediante el **sistema de eventos de Tauri** (`emit` / `listen`). El hook `useCrossPlatformChannel` abstrae este mecanismo y usa `BroadcastChannel` como alternativa en modo web.
 
 ## Testing
 
-Consulta la [Guía de Testing](./TESTING.md) para instrucciones detalladas de pruebas manuales.
-
-### Tests rápidos
+Ver la [Guía de Testing](./TESTING.md) para las pruebas manuales. Para generar datos de prueba:
 
 ```bash
-# Verificar compilación
-pnpm tauri build --debug
-
-# Test de funcionalidad básica
-pnpm tauri dev
-# Luego seguir los pasos en TESTING.md
+node scripts/generate_test_data.js
 ```
-
-## Base de Datos
-
-### Ubicación de SQLite
-
-- **Windows**: `%APPDATA%\com.kenshukan.marcador\kata_history.db`
-- **macOS**: `~/Library/Application Support/com.kenshukan.marcador/kata_history.db`
-- **Linux**: `~/.local/share/com.kenshukan.marcador/kata_history.db`
-
-### Esquema
-
-```sql
--- Tabla de competencias
-CREATE TABLE competencias (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nombre TEXT NOT NULL,
-    fecha TEXT NOT NULL,
-    tipo TEXT NOT NULL,
-    area TEXT NOT NULL
-);
-
--- Tabla de categorías
-CREATE TABLE categorias (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    competencia_id INTEGER NOT NULL,
-    nombre TEXT NOT NULL,
-    FOREIGN KEY (competencia_id) REFERENCES competencias(id)
-);
-
--- Tabla de competidores (Kata)
-CREATE TABLE competidores_kata (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    categoria_id INTEGER NOT NULL,
-    nombre TEXT NOT NULL,
-    edad INTEGER NOT NULL,
-    puntaje_final REAL,
-    posicion INTEGER,
-    descalificado INTEGER DEFAULT 0,
-    FOREIGN KEY (categoria_id) REFERENCES categorias(id)
-);
-
--- Tabla de puntajes de jueces
-CREATE TABLE puntajes_jueces (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    competidor_id INTEGER NOT NULL,
-    juez_numero INTEGER NOT NULL,
-    puntaje REAL NOT NULL,
-    FOREIGN KEY (competidor_id) REFERENCES competidores_kata(id)
-);
-```
-
-## Comunicación entre Ventanas
-
-El sistema utiliza el **Event System de Tauri** para comunicación entre la ventana principal y la de proyección.
-
-### Eventos definidos
-
-```typescript
-export const KATA_EVENTS = {
-  SYNC_STATE: 'kata:sync-state',        // Sincronizar estado completo
-  UPDATE_SCORES: 'kata:update-scores',  // Actualizar puntajes
-  UPDATE_COMPETITOR: 'kata:update-competitor', // Actualizar competidor
-};
-```
-
-### Uso
-
-```typescript
-// Enviar evento
-import { emit } from '@tauri-apps/api/event';
-await emit('kata:sync-state', data);
-
-// Escuchar evento
-import { listen } from '@tauri-apps/api/event';
-const unlisten = await listen('kata:sync-state', (event) => {
-  console.log('Datos recibidos:', event.payload);
-});
-```
-
-El hook `useCrossPlatformChannel` abstrae esto y proporciona fallback a `BroadcastChannel` para desarrollo web.
 
 ## Troubleshooting
 
-### Error: "cargo: command not found"
+- **`cargo: command not found`** — Instalá Rust desde [rustup.rs](https://rustup.rs/).
+- **WebKitGTK no encontrado (Linux)** — Ubuntu/Debian: `libwebkit2gtk-4.1-dev`; Fedora: `webkit2gtk4.1-devel`; Arch: `webkit2gtk-4.1`.
+- **El build falla en Windows** — Instalá Visual Studio Build Tools (C++) y ejecutá `rustup target add x86_64-pc-windows-msvc`.
+- **`build:linux` falla en Windows** — Es esperado: ejecutalo dentro de WSL2 o Linux.
+- **La proyección no se sincroniza** — Verificá que ambas ventanas estén abiertas, revisá la consola y los logs con `RUST_LOG=debug`.
+- **La base de datos no se crea** — Verificá permisos de escritura en el directorio de datos y revisá los logs de Rust.
 
-Instala Rust desde [rustup.rs](https://rustup.rs/).
+## Convenciones
 
-### Error: "WebKitGTK not found" (Linux)
-
-```bash
-# Ubuntu/Debian
-sudo apt install libwebkit2gtk-4.1-dev
-
-# Fedora
-sudo dnf install webkit2gtk4.1-devel
-
-# Arch
-sudo pacman -S webkit2gtk-4.1
-```
-
-### La ventana de proyección no sincroniza
-
-1. Verifica que ambas ventanas estén abiertas
-2. Revisa la consola para errores
-3. Verifica que el indicador de conexión esté verde
-4. Comprueba los logs: `RUST_LOG=debug pnpm tauri dev`
-
-### Base de datos no se crea
-
-1. Verifica permisos de escritura en el directorio de datos
-2. Revisa logs de Rust
-3. Comprueba que el plugin `tauri-plugin-sql` esté registrado correctamente
-
-### Build falla en Windows
-
-1. Instala Visual Studio Build Tools
-2. Ejecuta: `rustup target add x86_64-pc-windows-msvc`
-
-## Contribuir
-
-### Convenciones de Código
-
-- **Frontend**: ESLint + Prettier (configurado)
-- **Backend**: Formato estándar de Rust (`cargo fmt`)
-- **Commits**: Mensajes descriptivos en español
-
-### Flujo de trabajo
-
-1. Fork del repositorio
-2. Crear branch: `git checkout -b feature/nueva-funcionalidad`
-3. Commit cambios: `git commit -m "Agregar nueva funcionalidad"`
-4. Push: `git push origin feature/nueva-funcionalidad`
-5. Crear Pull Request
+- Frontend: ESLint + Prettier.
+- Backend: `cargo fmt`.
+- Commits en español con prefijo: `[FIX]`, `[ADD]`, `[WIP]`, `feat:`.
 
 ## Roadmap
 
-### Fase Actual: Módulo Kata ✅
-
-- [x] Configuración base de Tauri
-- [x] Sistema de ventanas nativas
-- [x] Gestión de competidores
-- [x] Sistema de evaluación (3 y 5 jueces)
-- [x] Ventana de proyección con sincronización
-- [x] Persistencia SQLite
-- [x] Historial de competencias
-- [x] Export a Excel y PDF
-- [x] Estadísticas globales
-- [x] Testing y pulido
-
-### Próxima Fase: Módulo Kumite ⏳
-
-- [ ] Gestión de emparejamientos
-- [ ] Sistema de timer para rounds
-- [ ] Conteo de puntos en tiempo real
-- [ ] Categorías de peso y edad
-- [ ] Brackets de eliminación
-- [ ] Ventana de proyección para Kumite
-- [ ] Persistencia y estadísticas
-
-### Futuro
-
-- [ ] Tema personalizable
-- [ ] Soporte multiidioma
-- [ ] Sincronización en red (opcional)
-- [ ] Impresión directa de certificados
+- [ ] Guardar competencias de Kumite en el historial SQLite
+- [ ] Activar las actualizaciones automáticas (Tauri Updater)
+- [ ] Impresión de certificados
+- [ ] Sincronización en red entre equipos
 - [ ] Integración con sistemas externos
 
 ## Licencia
 
-[Especificar licencia]
-
-## Contacto
-
-[Información de contacto o links a issues/discussions]
-
----
-
-**Versión actual**: 1.0.0 (Módulo Kata)
-**Última actualización**: 2026-01-13
-# marcadorKarate
+[MIT](./LICENSE) © 2026 Ze7aro
